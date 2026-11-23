@@ -1,0 +1,5 @@
+Rakodó;30;T7,T7,P5
+Hegesztő;45;T10,T10,P6
+Őrszem;55;T8,P10,T15
+Vadász;65;T13,T7,T7
+Titán;95;T15,P12,T11
