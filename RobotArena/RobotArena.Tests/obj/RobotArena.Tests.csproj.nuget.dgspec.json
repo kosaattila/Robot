@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena.Tests\\RobotArena.Tests.csproj": {}
+    "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena.Tests\\RobotArena.Tests.csproj": {}
   },
   "projects": {
-    "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena.Tests\\RobotArena.Tests.csproj": {
+    "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena.Tests\\RobotArena.Tests.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena.Tests\\RobotArena.Tests.csproj",
+        "projectUniqueName": "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena.Tests\\RobotArena.Tests.csproj",
         "projectName": "RobotArena.Tests",
-        "projectPath": "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena.Tests\\RobotArena.Tests.csproj",
+        "projectPath": "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena.Tests\\RobotArena.Tests.csproj",
         "packagesPath": "C:\\Users\\kosaa\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena.Tests\\obj\\",
+        "outputPath": "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena.Tests\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -33,8 +33,8 @@
             "framework": "net8.0",
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena\\RobotArena.csproj": {
-                "projectPath": "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena\\RobotArena.csproj"
+              "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena\\RobotArena.csproj": {
+                "projectPath": "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena\\RobotArena.csproj"
               }
             }
           }
@@ -103,14 +103,14 @@
         }
       }
     },
-    "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena\\RobotArena.csproj": {
+    "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena\\RobotArena.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena\\RobotArena.csproj",
+        "projectUniqueName": "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena\\RobotArena.csproj",
         "projectName": "RobotArena",
-        "projectPath": "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena\\RobotArena.csproj",
+        "projectPath": "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena\\RobotArena.csproj",
         "packagesPath": "C:\\Users\\kosaa\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena\\obj\\",
+        "outputPath": "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

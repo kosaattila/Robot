@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "FDHMgBi2pB4=",
+  "dgSpecHash": "zojUjgQs414=",
   "success": true,
-  "projectFilePath": "C:\\Users\\kosaa\\Documents\\RobotArena\\RobotArena\\RobotArena.csproj",
+  "projectFilePath": "C:\\Users\\kosaa\\source\\repos\\Robot\\RobotArena\\RobotArena\\RobotArena.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\kosaa\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.34\\microsoft.windowsdesktop.app.ref.8.0.34.nupkg.sha512",
     "C:\\Users\\kosaa\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.34\\microsoft.netcore.app.ref.8.0.34.nupkg.sha512",

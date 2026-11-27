@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RobotArena.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f7c2f166a2d23e0989cd7240422098a821581063")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d0dfdb76d09c6a0bad63d991bbca9762234162be")]
 [assembly: System.Reflection.AssemblyProductAttribute("RobotArena.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RobotArena.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
