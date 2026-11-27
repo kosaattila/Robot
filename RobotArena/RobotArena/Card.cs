@@ -40,7 +40,7 @@ namespace RobotArena
             public RepairCard(string name, int value, int cost) : base(name, value, cost)
             {
 
-            }
+            }            
         }
 
         internal static class CardFactory
@@ -51,7 +51,7 @@ namespace RobotArena
                 for (int i = 0; i < 4; i++)
                 {
                     deck.Add(new AttackCard("Lézer", 6, 1));
-                }
+                }                
                 for (int i = 0; i < 2; i++)
                 {
                     deck.Add(new ShieldCard("Pajzs", 5, 1));
