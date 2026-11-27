@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.VisualBasic;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,17 +9,28 @@ namespace RobotArena
 {
     internal class Robot : Ertekek
     {
+        private const int HandSize = 5;
+        private const int BaseEnergy = 3;
+
         private readonly Random random;
         private readonly List<Card> cards;
         private readonly List<Card> drawPile = new List<Card>();
         private readonly List<Card> hand = new List<Card>();
         private readonly List<Card> discardPile = new List<Card>();
-        public int Energy { get; private set; }
-        public int EnergyCap { get; private set; }
-        public Robot(string playerName, int baseHp) : base("RX-" + playerName, baseHp)
+
+        public Robot(string playerName, int maxHp, IEnumerable<Card> deck, Random random)
+            : base("RX-" + playerName, maxHp)
         {
-            
+            cards = deck.ToList();
+            this.random = random;
         }
+
+        public int Energy { get; private set; }
+        public int MaxEnergy => BaseEnergy;
+        public IReadOnlyList<Card> Cards => cards;
+        public IReadOnlyList<Card> Hand => hand;
+        public IReadOnlyList<Card> DrawPile => drawPile;
+        public IReadOnlyList<Card> DiscardPile => discardPile;
 
         public void StartMatch()
         {
@@ -26,8 +38,17 @@ namespace RobotArena
             hand.Clear();
             discardPile.Clear();
             drawPile.AddRange(cards);
+            drawPile.Shuffle(random);
+            ResetShield();
             Energy = 0;
-            EnergyCap = 0;
+        }
+
+        // Kör eleje: pajzs nullázás, energia, 5 lap húzása.
+        public void StartTurn()
+        {
+            ResetShield();
+            Energy = MaxEnergy;
+            Draw(HandSize);
         }
 
         public int Draw(int count)
@@ -37,10 +58,7 @@ namespace RobotArena
             {
                 if (drawPile.Count == 0)
                 {
-                    if (discardPile.Count == 0)
-                    {
-                        break;
-                    }
+                    if (discardPile.Count == 0) break;
                     drawPile.AddRange(discardPile);
                     discardPile.Clear();
                     drawPile.Shuffle(random);
@@ -51,8 +69,46 @@ namespace RobotArena
                 drawn++;
             }
             return drawn;
-        }        
+        }
 
+        public bool CanPlay(int handIndex)
+        {
+            return handIndex >= 0 && handIndex < hand.Count && hand[handIndex].Cost <= Energy;
+        }
+        public string PlayCard(int handIndex, Enemy enemy)
+        {
+            if (handIndex < 0 || handIndex >= hand.Count)
+            {
+                throw new ArgumentOutOfRangeException(nameof(handIndex));
+            }
+            Card card = hand[handIndex];
+            if (card.Cost > Energy)
+            {
+                throw new InvalidOperationException("Nincs elég energia a lap kijátszásához.");
+            }
+
+            Energy -= card.Cost;
+            hand.RemoveAt(handIndex);
+            discardPile.Add(card);
+
+            string message;
+            switch (card.Type)
+            {
+                case CardType.Attack:
+                    enemy.TakeDamage(card.Value);
+                    message = $"{Texts.AttackTexts.Pick(random)} {card.Name}: {card.Value} sebzés. {enemy.Name}: HP {enemy.Hp}/{enemy.MaxHp}";
+                    break;
+                case CardType.Shield:
+                    AddShield(card.Value);
+                    message = $"{Texts.BlockTexts.Pick(random)} {card.Name}: +{card.Value} pajzs. Pajzsod: {Shield}";
+                    break;
+                default:
+                    int healed = Heal(card.Value);
+                    message = $"{Texts.RepairTexts.Pick(random)} {card.Name}: +{healed} HP. HP: {Hp}/{MaxHp}";
+                    break;
+            }
+            return message;
+        }
         public void EndTurn()
         {
             discardPile.AddRange(hand);

@@ -21,5 +21,6 @@ namespace RobotArena
                 (list[i], list[j]) = (list[j], list[i]);
             }
         }
+
     }
 }

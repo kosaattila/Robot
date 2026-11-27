@@ -6,60 +6,31 @@ using System.Threading.Tasks;
 
 namespace RobotArena
 {
-    internal abstract class Card
+    internal enum CardType
     {
-        public string Name { get; }
-        public int Value { get; }
-        public int Cost { get; }
+        Attack,
+        Shield,
+        Repair
+    }
 
-        protected Card(string name, int value, int cost)
+    internal class Card
+    {
+        public Card(string name, CardType type, int value, int cost)
         {
             Name = name;
+            Type = type;
             Value = value;
             Cost = cost;
         }
 
-        internal class AttackCard : Card
+        public string Name { get; }
+        public CardType Type { get; }
+        public int Value { get; }
+        public int Cost { get; }    
+
+        public string Describe()
         {
-            public AttackCard(string name, int value, int cost) : base(name, value, cost)
-            {
-
-            }
-        }
-
-        internal class ShieldCard : Card
-        {
-            public ShieldCard(string name, int value, int cost) : base(name, value, cost)
-            {
-
-            }
-        }
-
-        internal class RepairCard : Card
-        {
-            public RepairCard(string name, int value, int cost) : base(name, value, cost)
-            {
-
-            }            
-        }
-
-        internal static class CardFactory
-        {
-            public static List<Card> CreateStarterDeck()
-            {
-                List<Card> deck = new List<Card>();
-                for (int i = 0; i < 4; i++)
-                {
-                    deck.Add(new AttackCard("Lézer", 6, 1));
-                }                
-                for (int i = 0; i < 2; i++)
-                {
-                    deck.Add(new ShieldCard("Pajzs", 5, 1));
-                }
-                deck.Add(new RepairCard("Javítás", 5, 1));
-                deck.Add(new AttackCard("Túltöltés", 12, 2));
-                return deck;
-            }
+            return $"{Name} ({Value}, {Cost}E)";
         }
     }
 }

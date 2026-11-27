@@ -69,13 +69,27 @@ namespace RobotArena
                 Console.WriteLine(sor.TrimEnd());
             }
             return ReadNumber(1, items.Count);
-        }        
+        }
+        public void WaitForEnter()
+        {
+            Console.WriteLine("Nyomj Entert a kilépéshez.");
+            try { Console.ReadLine(); } catch (IOException) { }
+        }
 
-        public void ShowStatus(Robot player, int matchNumber, int turnNumber)
+        public int ChooseAction(Robot player)
+        {
+            List<string> items = player.Hand.Select(c => c.Describe()).ToList();
+            items.Add("Kör vége");
+            items.Add("Kilépés");
+            return Choose(items);
+        }
+
+        public void ShowStatus(Robot player, Enemy enemy, int matchNumber, int turnNumber)
         {
             Console.WriteLine();
-            string playerLine = $"{player.Name} , HP {player.Hp}/{player.MaxHp} , Pajzs {player.Shield} energy {player.Energy}/{player.EnergyCap}";
-            Console.WriteLine(playerLine);
+            Console.WriteLine($"{player.Name} | HP {player.Hp}/{player.MaxHp} | Pajzs {player.Shield} | Energia {player.Energy}/{player.MaxEnergy} | {matchNumber}. meccs, {turnNumber}. kör");
+            Console.WriteLine($"{enemy.Name} | HP {enemy.Hp}/{enemy.MaxHp} | Pajzs {enemy.Shield}");
+            Console.WriteLine();
         }
     }
 }
