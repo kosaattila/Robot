@@ -10,6 +10,7 @@ namespace RobotArena
         private const int HealBetweenMatches = 10;
 
         private enum MatchResult { Won, Lost, Quit }
+        private enum Outcome { Champion, GameOver, Quit }
 
         private readonly ConsoleView ui = new ConsoleView();
         private readonly Random random = new Random();
@@ -47,21 +48,53 @@ namespace RobotArena
             string playerName = ui.ReadName();
             Robot player = new Robot(playerName, StartHp, CardFactory.CreateStarterDeck(), random);
 
+            int defeated = 0;
+            Outcome outcome = Outcome.Champion;
+
             for (int i = 0; i < templates.Count; i++)
             {
                 Enemy enemy = templates[i].Create();
                 MatchResult result = PlayMatch(player, enemy, i + 1);
-                if (result != MatchResult.Won)
+                if (result == MatchResult.Lost)
                 {
+                    outcome = Outcome.GameOver;
+                    break;
+                }
+                if (result == MatchResult.Quit)
+                {
+                    outcome = Outcome.Quit;
                     break;
                 }
 
+                defeated++;
                 if (i < templates.Count - 1)
                 {
                     int healed = player.Heal(HealBetweenMatches);
                     ui.WriteLine($"Javítás: +{healed} HP ({player.Hp}/{player.MaxHp}).");
                 }
             }
+
+            ShowEnd(outcome, defeated, templates.Count, player);
+        }
+
+        private void ShowEnd(Outcome outcome, int defeated, int total, Robot player)
+        {
+            ui.WriteLine();
+            if (outcome == Outcome.Champion)
+            {
+                ui.WriteLine(Texts.Champion);
+            }
+            else if (outcome == Outcome.GameOver)
+            {
+                ui.WriteLine(Texts.GameOver);
+            }
+            else
+            {
+                ui.WriteLine(Texts.QuitText);
+            }
+
+            ui.WriteLine($"Legyőzött robotok: {defeated}/{total}");
+            ui.WriteLine($"Megmaradt HP: {player.Hp}/{player.MaxHp}");
         }
 
         private MatchResult PlayMatch(Robot player, Enemy enemy, int matchNumber)
