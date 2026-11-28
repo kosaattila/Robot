@@ -8,8 +8,34 @@ namespace RobotArena
 {
     internal class Enemy : Ertekek
     {
-        public Enemy(string name, int hp) : base(name, hp)
+        private readonly List<EnemyStep> steps;
+        private int stepIndex;
+
+        public Enemy(string name, int hp, IEnumerable<EnemyStep> steps) : base(name, hp)
         {
+            this.steps = steps.ToList();
+            if (this.steps.Count == 0)
+            {
+                throw new ArgumentException("Az ellenfélnek legalább egy lépése kell legyen.", nameof(steps));
+            }
+        }
+
+        public EnemyStep PeekStep()
+        {
+            return steps[stepIndex];
+        }
+
+        public EnemyStep NextStep()
+        {
+            EnemyStep step = steps[stepIndex];
+            stepIndex = (stepIndex + 1) % steps.Count;
+            return step;
+        }
+
+        public string TakeTurn(Robot player, Random random)
+        {
+            ResetShield();
+            return NextStep().Execute(this, player, random);
         }
     }
 }

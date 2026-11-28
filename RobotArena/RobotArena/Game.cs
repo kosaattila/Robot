@@ -5,9 +5,11 @@ namespace RobotArena
 {
     internal class Game
     {
+        private const string RobotsFile = "robots.txt";
         private const int StartHp = 50;
+        private const int HealBetweenMatches = 10;
 
-        private enum MatchResult { Won, Quit }
+        private enum MatchResult { Won, Lost, Quit }
 
         private readonly ConsoleView ui = new ConsoleView();
         private readonly Random random = new Random();
@@ -35,19 +37,37 @@ namespace RobotArena
 
         private void Play()
         {
+            List<EnemyTemplate> templates = EnemyLoader.Load(RobotsFile);
+            if (templates.Count == 0)
+            {
+                ui.WriteLine(Texts.FileError);
+                return;
+            }
+
             string playerName = ui.ReadName();
             Robot player = new Robot(playerName, StartHp, CardFactory.CreateStarterDeck(), random);
-            Enemy enemy = new Enemy("Rakodó", 30); // ideiglenes, a K5-ben a robots.txt-ből jön
 
-            MatchResult result = PlayMatch(player, enemy, 1);
-            if (result == MatchResult.Quit)
+            for (int i = 0; i < templates.Count; i++)
             {
-                ui.WriteLine(Texts.QuitText);
+                Enemy enemy = templates[i].Create();
+                MatchResult result = PlayMatch(player, enemy, i + 1);
+                if (result != MatchResult.Won)
+                {
+                    break;
+                }
+
+                if (i < templates.Count - 1)
+                {
+                    int healed = player.Heal(HealBetweenMatches);
+                    ui.WriteLine($"Javítás: +{healed} HP ({player.Hp}/{player.MaxHp}).");
+                }
             }
         }
 
         private MatchResult PlayMatch(Robot player, Enemy enemy, int matchNumber)
         {
+            ui.WriteLine();
+            ui.WriteLine($"=== {matchNumber}. meccs: {enemy.Name} ===");
             player.StartMatch();
             int turn = 0;
 
@@ -84,11 +104,17 @@ namespace RobotArena
                     if (enemy.IsDead)
                     {
                         ui.WriteLine(Texts.MatchWonTexts.Pick(random));
+                        ui.WriteLine($"Legyőzted: {enemy.Name}.");
                         return MatchResult.Won;
                     }
                 }
 
                 player.EndTurn();
+                ui.WriteLine(enemy.TakeTurn(player, random));
+                if (player.IsDead)
+                {
+                    return MatchResult.Lost;
+                }
             }
         }
     }

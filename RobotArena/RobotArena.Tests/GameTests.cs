@@ -19,5 +19,24 @@ namespace RobotArena.Tests
             Assert.AreEqual(5, robot.Hand.Count);
             Assert.AreEqual(5, robot.DrawPile.Count);
         }
+        [TestMethod]
+        public void TakeDamage_NoShield_ReducesHp()
+        {
+            Robot robot = new Robot("Teszt", 50, CardFactory.CreateStarterDeck(), new Random(1));
+
+            robot.TakeDamage(6);
+
+            Assert.AreEqual(44, robot.Hp);
+        }
+        [TestMethod]
+        public void Heal_BetweenMatches_DoesNotExceedMaxHp()
+        {
+            Robot robot = new Robot("Teszt", 50, CardFactory.CreateStarterDeck(), new Random(1));
+            robot.TakeDamage(5);
+
+            robot.Heal(10);
+
+            Assert.AreEqual(50, robot.Hp);
+        }
     }
 }
