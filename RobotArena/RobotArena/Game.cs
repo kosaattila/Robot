@@ -7,8 +7,7 @@ namespace RobotArena
     internal class Game
     {
         private const string RobotsFile = "robots.txt";
-        private const int StartHp = 50;
-        private const int HealBetweenMatches = 10;
+ 
         private const int ServiceHeal = 15;
 
         private enum MatchResult { Won, Lost, Quit }
@@ -40,7 +39,6 @@ namespace RobotArena
 
         private void Play()
         {
-            Rewards rewards = new Rewards(random);
             List<EnemyTemplate> templates = EnemyLoader.Load(RobotsFile);
             if (templates.Count == 0)
             {
@@ -49,14 +47,17 @@ namespace RobotArena
             }
 
             string playerName = ui.ReadName();
-            Robot player = new Robot(playerName, StartHp, CardFactory.CreateStarterDeck(), random);
+            DifficultySettings settings = new DifficultySettings(ui.ChooseDifficulty());
+
+            Robot player = new Robot(playerName, settings.StartHp, CardFactory.CreateStarterDeck(), random);
+            Rewards rewards = new Rewards(random);
 
             int defeated = 0;
             Outcome outcome = Outcome.Champion;
 
             for (int i = 0; i < templates.Count; i++)
             {
-                Enemy enemy = templates[i].Create();
+                Enemy enemy = templates[i].Create(settings.ScaleEnemyHp(templates[i].Hp));
                 MatchResult result = PlayMatch(player, enemy, i + 1);
                 if (result == MatchResult.Lost)
                 {
@@ -72,12 +73,13 @@ namespace RobotArena
                 defeated++;
                 if (i < templates.Count - 1)
                 {
-                    AfterWin(player, rewards);
+                    AfterWin(player, settings, rewards);
                 }
             }
 
             ShowEnd(outcome, defeated, templates.Count, player);
         }
+
 
         private void ShowEnd(Outcome outcome, int defeated, int total, Robot player)
         {
@@ -152,13 +154,14 @@ namespace RobotArena
                 }
             }
         }
-        private void AfterWin(Robot player, Rewards rewards)
+        private void AfterWin(Robot player, DifficultySettings settings, Rewards rewards)
         {
             ui.WriteLine();
-            int healed = player.Heal(HealBetweenMatches);
+            int healed = player.Heal(settings.HealBetweenMatches);
             ui.WriteLine($"Javítás: +{healed} HP ({player.Hp}/{player.MaxHp}).");
 
             OfferNewCard(player, rewards);
+            OfferPart(player, rewards);
             Service(player);
         }
 

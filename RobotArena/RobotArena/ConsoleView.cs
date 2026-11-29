@@ -91,5 +91,12 @@ namespace RobotArena
             Console.WriteLine($"{enemy.Name} | HP {enemy.Hp}/{enemy.MaxHp} | Pajzs {enemy.Shield} | Következő lépés: {enemy.PeekStep().Describe()}");
             Console.WriteLine();
         }
+        public Difficulty ChooseDifficulty()
+        {
+            Difficulty[] levels = Enum.GetValues<Difficulty>();
+            Console.WriteLine("Válassz nehézséget:");
+            int choice = Choose(levels.Select(l => l.ToString()).ToList());
+            return levels[choice - 1];
+        }
     }
 }

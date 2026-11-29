@@ -20,9 +20,9 @@ namespace RobotArena
         public int Hp { get; }
         public List<EnemyStep> Steps { get; }
 
-        public Enemy Create()
+        public Enemy Create(int hp)
         {
-            return new Enemy(Name, Hp, Steps);
+            return new Enemy(Name, hp, Steps);
         }
     }
 
