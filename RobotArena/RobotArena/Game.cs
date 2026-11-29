@@ -38,6 +38,7 @@ namespace RobotArena
 
         private void Play()
         {
+            Rewards rewards = new Rewards(random);
             List<EnemyTemplate> templates = EnemyLoader.Load(RobotsFile);
             if (templates.Count == 0)
             {
@@ -69,8 +70,7 @@ namespace RobotArena
                 defeated++;
                 if (i < templates.Count - 1)
                 {
-                    int healed = player.Heal(HealBetweenMatches);
-                    ui.WriteLine($"Javítás: +{healed} HP ({player.Hp}/{player.MaxHp}).");
+                    AfterWin(player, rewards);
                 }
             }
 
@@ -148,6 +148,31 @@ namespace RobotArena
                 {
                     return MatchResult.Lost;
                 }
+            }
+        }
+        private void AfterWin(Robot player, Rewards rewards)
+        {
+            ui.WriteLine();
+            int healed = player.Heal(HealBetweenMatches);
+            ui.WriteLine($"Javítás: +{healed} HP ({player.Hp}/{player.MaxHp}).");
+
+            OfferNewCard(player, rewards);
+        }
+
+        private void OfferNewCard(Robot player, Rewards rewards)
+        {
+            ui.WriteLine();
+            ui.WriteLine(Texts.NewCardsIntro);
+            List<Card> offered = rewards.OfferCards(3);
+            List<string> items = offered.Select(c => c.Describe()).ToList();
+            items.Add("Kihagyom");
+
+            int choice = ui.Choose(items);
+            if (choice <= offered.Count)
+            {
+                Card picked = offered[choice - 1];
+                player.AddCard(picked);
+                ui.WriteLine($"{picked.Name} bekerült a paklidba.");
             }
         }
     }

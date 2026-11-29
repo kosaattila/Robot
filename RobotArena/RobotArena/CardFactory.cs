@@ -17,5 +17,17 @@ namespace RobotArena
             deck.Add(new Card("Túltöltés", CardType.Attack, 12, 2));
             return deck;
         }
+
+        public static List<Card> CreateRewardPool()
+        {
+            return new List<Card>
+            {
+                new Card("Gyorslézer", CardType.Attack, 4, 0),
+                new Card("Plazmavágó", CardType.Attack, 15, 2),
+                new Card("Páncélfal", CardType.Shield, 8, 1),
+                new Card("Erőtér", CardType.Shield, 12, 2),
+                new Card("Nagy javítás", CardType.Repair, 10, 2),
+            };
+        }
     }
 }

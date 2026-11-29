@@ -115,5 +115,10 @@ namespace RobotArena
             hand.Clear();
             Energy = 0;
         }
+
+        public void AddCard(Card card)
+        {
+            cards.Add(card);
+        }
     }
 }
