@@ -69,7 +69,7 @@ namespace RobotArena.Tests
         [TestMethod]
         public void PlayCard_TwoOneEnergyCards_LeavesOneEnergy()
         {
-            Robot lasers = CreateRobotWith(() => new Card("Lézer", CardType.Attack, 6, 1));
+            Robot lasers = CreateRobotWith(() => new AttackCard("Lézer", 6, 1));
             lasers.StartMatch();
             lasers.StartTurn(true);
 
@@ -82,7 +82,7 @@ namespace RobotArena.Tests
         [TestMethod]
         public void Draw_EmptyPile_DiscardBecomesNewPileAndNoCardIsLost()
         {
-            Robot lasers = CreateRobotWith(() => new Card("Lézer", CardType.Attack, 6, 1));
+            Robot lasers = CreateRobotWith(() => new AttackCard("Lézer", 6, 1));
             lasers.StartMatch();
             lasers.Draw(10);   
             lasers.EndTurn();  
@@ -110,7 +110,7 @@ namespace RobotArena.Tests
         [ExpectedException(typeof(InvalidOperationException))]
         public void PlayCard_NotEnoughEnergy_Throws()
         {
-            Robot overloads = CreateRobotWith(() => new Card("Túltöltés", CardType.Attack, 12, 2));
+            Robot overloads = CreateRobotWith(() => new AttackCard("Túltöltés", 12, 2));
             overloads.StartMatch();
             overloads.StartTurn(true); 
 
@@ -128,6 +128,16 @@ namespace RobotArena.Tests
             Assert.AreEqual(132, ScoreCalculator.Calculate(true, 5, 13, 40, normal));
             Assert.AreEqual(30, ScoreCalculator.Calculate(false, 3, 0, 50, normal));
             Assert.AreEqual(85, ScoreCalculator.Calculate(true, 5, 35, 50, easy));
+        }
+        [TestMethod]
+        public void Jammer_HalvesNextAttackRoundedDown()
+        {
+            enemy.ActivateJammer();
+
+            new AttackStep(7).Execute(enemy, robot, new Random(1));
+
+            Assert.AreEqual(47, robot.Hp);
+            Assert.IsFalse(enemy.IsJammed);
         }
     }
 }

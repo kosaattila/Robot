@@ -35,7 +35,7 @@ namespace RobotArena
         public IReadOnlyList<Card> Hand => hand;
         public IReadOnlyList<Card> DrawPile => drawPile;
         public IReadOnlyList<Card> DiscardPile => discardPile;
-        public int AttackCardCount => cards.Count(c => c.Type == CardType.Attack);
+        public int AttackCardCount => cards.Count(c => c.IsAttack);
 
         public void StartMatch()
         {
@@ -101,24 +101,7 @@ namespace RobotArena
             hand.RemoveAt(handIndex);
             discardPile.Add(card);
 
-            string message;
-            switch (card.Type)
-            {
-                case CardType.Attack:
-                    int damage = card.Value + DamageBonus;
-                    enemy.TakeDamage(damage);
-                    message = $"{Texts.AttackTexts.Pick(random)} {card.Name}: {damage} sebzés. {enemy.Name}: HP {enemy.Hp}/{enemy.MaxHp}";
-                    break;
-                case CardType.Shield:
-                    AddShield(card.Value);
-                    message = $"{Texts.BlockTexts.Pick(random)} {card.Name}: +{card.Value} pajzs. Pajzsod: {Shield}";
-                    break;
-                default:
-                    int healed = Heal(card.Value);
-                    message = $"{Texts.RepairTexts.Pick(random)} {card.Name}: +{healed} HP. HP: {Hp}/{MaxHp}";
-                    break;
-            }
-            return message;
+            return card.Play(this, enemy, random);
         }
         public void EndTurn()
         {
@@ -134,7 +117,7 @@ namespace RobotArena
 
         public bool CanRemoveCard(Card card)
         {
-            return cards.Contains(card) && (card.Type != CardType.Attack || AttackCardCount > MinAttackCards);
+            return cards.Contains(card) && (!card.IsAttack || AttackCardCount > MinAttackCards);
         }
 
         public void RemoveCard(Card card)

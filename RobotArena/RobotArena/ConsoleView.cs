@@ -88,7 +88,7 @@ namespace RobotArena
         {
             Console.WriteLine();
             Console.WriteLine($"{player.Name} | HP {player.Hp}/{player.MaxHp} | Pajzs {player.Shield} | Energia {player.Energy}/{player.EnergyCap} | {matchNumber}. meccs, {turnNumber}. kör");
-            Console.WriteLine($"{enemy.Name} | HP {enemy.Hp}/{enemy.MaxHp} | Pajzs {enemy.Shield} | Következő lépés: {enemy.PeekStep().Describe()}");
+            Console.WriteLine($"{enemy.Name} | HP {enemy.Hp}/{enemy.MaxHp} | Pajzs {enemy.Shield} | Következő lépés: {enemy.PeekStep().Describe(enemy.IsJammed)}");
             Console.WriteLine();
         }
         public Difficulty ChooseDifficulty()

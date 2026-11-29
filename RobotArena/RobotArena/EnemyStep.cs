@@ -9,9 +9,9 @@ namespace RobotArena
 {
     internal abstract class EnemyStep
     {
-        public abstract string Describe();
+        public abstract string Describe(bool jammed);
         public abstract string Execute(Enemy self, Robot player, Random random);
-
+        public virtual bool IsAttack => false;
         public static EnemyStep? Parse(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return null;
@@ -33,6 +33,7 @@ namespace RobotArena
 
     internal class AttackStep : EnemyStep
     {
+        public override bool IsAttack => true;
         public AttackStep(int damage)
         {
             Damage = damage;
@@ -40,12 +41,16 @@ namespace RobotArena
 
         public int Damage { get; }
 
-        public override string Describe() => $"támadás {Damage}";
+        public override string Describe(bool jammed)
+        {
+            return jammed ? $"támadás {Damage} (zavarva: {Damage / 2})" : $"támadás {Damage}";
+        }
 
         public override string Execute(Enemy self, Robot player, Random random)
         {
-            player.TakeDamage(Damage);
-            return $"{self.Name} {Texts.EnemyAttackTexts.Pick(random)} {Damage} sebzés. {player.Name}: HP {player.Hp}/{player.MaxHp}";
+            int damage = self.ConsumeJammer() ? Damage / 2 : Damage;
+            player.TakeDamage(damage);
+            return $"{self.Name} {Texts.EnemyAttackTexts.Pick(random)} {damage} sebzés. {player.Name}: HP {player.Hp}/{player.MaxHp}";
         }
     }
 
@@ -58,7 +63,7 @@ namespace RobotArena
             this.value = value;
         }
 
-        public override string Describe() => $"pajzs {value}";
+        public override string Describe(bool jammed) => $"pajzs {value}";
 
         public override string Execute(Enemy self, Robot player, Random random)
         {

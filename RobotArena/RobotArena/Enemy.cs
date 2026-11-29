@@ -11,6 +11,11 @@ namespace RobotArena
         private readonly List<EnemyStep> steps;
         private int stepIndex;
 
+        private bool jammed;
+
+        public bool IsJammed => jammed;
+        public void ActivateJammer() => jammed = true;
+
         public Enemy(string name, int hp, IEnumerable<EnemyStep> steps) : base(name, hp)
         {
             this.steps = steps.ToList();
@@ -37,5 +42,14 @@ namespace RobotArena
             ResetShield();
             return NextStep().Execute(this, player, random);
         }
+        
+
+        public bool ConsumeJammer()
+        {
+            bool was = jammed;
+            jammed = false;
+            return was;
+        }
+
     }
 }

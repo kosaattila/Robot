@@ -11,22 +11,27 @@ namespace RobotArena
         public static List<Card> CreateStarterDeck()
         {
             List<Card> deck = new List<Card>();
-            for (int i = 0; i < 5; i++) deck.Add(new Card("Lézer", CardType.Attack, 6, 1));
-            for (int i = 0; i < 3; i++) deck.Add(new Card("Pajzs", CardType.Shield, 5, 1));
-            deck.Add(new Card("Javítás", CardType.Repair, 5, 1));
-            deck.Add(new Card("Túltöltés", CardType.Attack, 12, 2));
+            for (int i = 0; i < 4; i++) deck.Add(new AttackCard("Lézer", 6, 1));
+            deck.Add(new JammerCard());
+            for (int i = 0; i < 2; i++) deck.Add(new ShieldCard("Pajzs", 5, 1));
+            deck.Add(new ReloadCard());
+            deck.Add(new RepairCard("Javítás", 5, 1));
+            deck.Add(new AttackCard("Túltöltés", 12, 2));
             return deck;
         }
 
+        
         public static List<Card> CreateRewardPool()
         {
             return new List<Card>
             {
-                new Card("Gyorslézer", CardType.Attack, 4, 0),
-                new Card("Plazmavágó", CardType.Attack, 15, 2),
-                new Card("Páncélfal", CardType.Shield, 8, 1),
-                new Card("Erőtér", CardType.Shield, 12, 2),
-                new Card("Nagy javítás", CardType.Repair, 10, 2),
+                new AttackCard("Gyorslézer", 4, 0),
+                new AttackCard("Plazmavágó", 15, 2),
+                new ShieldCard("Páncélfal", 8, 1),
+                new ShieldCard("Erőtér", 12, 2),
+                new RepairCard("Nagy javítás", 10, 2),
+                new JammerCard(),
+                new ReloadCard(),
             };
         }
     }
