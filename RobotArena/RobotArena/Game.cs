@@ -8,6 +8,7 @@ namespace RobotArena
         private const string RobotsFile = "robots.txt";
         private const int StartHp = 50;
         private const int HealBetweenMatches = 10;
+        private const int ServiceHeal = 15;
 
         private enum MatchResult { Won, Lost, Quit }
         private enum Outcome { Champion, GameOver, Quit }
@@ -157,6 +158,7 @@ namespace RobotArena
             ui.WriteLine($"Javítás: +{healed} HP ({player.Hp}/{player.MaxHp}).");
 
             OfferNewCard(player, rewards);
+            Service(player);
         }
 
         private void OfferNewCard(Robot player, Rewards rewards)
@@ -172,7 +174,41 @@ namespace RobotArena
             {
                 Card picked = offered[choice - 1];
                 player.AddCard(picked);
-                ui.WriteLine($"{picked.Name} bekerült a paklidba.");
+                ui.WriteLine($"{picked.Name} bekerult a pakliba.");
+            }
+        }
+
+        private void Service(Robot player)
+        {
+            ui.WriteLine();
+            ui.WriteLine(Texts.ServiceIntro);
+            while (true)
+            {
+                List<Card> removable = player.Cards.Where(player.CanRemoveCard).ToList();
+                List<string> items = new List<string> { $"+{ServiceHeal} HP" };
+                if (removable.Count > 0)
+                {
+                    items.Add("Egy lap vegleges torlese a paklibol");
+                }
+
+                int choice = ui.Choose(items, 1);
+                if (choice == 1)
+                {
+                    int healed = player.Heal(ServiceHeal);
+                    ui.WriteLine($"Javitas: +{healed} HP ({player.Hp}/{player.MaxHp}).");
+                    return;
+                }
+
+                List<string> cardItems = removable.Select(c => c.Describe()).ToList();
+                cardItems.Add("Megse");
+                int cardChoice = ui.Choose(cardItems);
+                if (cardChoice <= removable.Count)
+                {
+                    Card removed = removable[cardChoice - 1];
+                    player.RemoveCard(removed);
+                    ui.WriteLine($"{removed.Name} torolve let a paklibol.");
+                    return;
+                }
             }
         }
     }

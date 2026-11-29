@@ -15,7 +15,6 @@ namespace RobotArena
             this.random = random;
         }
 
-        // 3 különböző véletlen lap.
         public List<Card> OfferCards(int count)
         {
             List<Card> pool = CardFactory.CreateRewardPool();

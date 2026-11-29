@@ -11,6 +11,7 @@ namespace RobotArena
     {
         private const int HandSize = 5;
         private const int BaseEnergy = 3;
+        public const int MinAttackCards = 4;
 
         private readonly Random random;
         private readonly List<Card> cards;
@@ -31,6 +32,7 @@ namespace RobotArena
         public IReadOnlyList<Card> Hand => hand;
         public IReadOnlyList<Card> DrawPile => drawPile;
         public IReadOnlyList<Card> DiscardPile => discardPile;
+        public int AttackCardCount => cards.Count(c => c.Type == CardType.Attack);
 
         public void StartMatch()
         {
@@ -43,7 +45,6 @@ namespace RobotArena
             Energy = 0;
         }
 
-        // Kör eleje: pajzs nullázás, energia, 5 lap húzása.
         public void StartTurn()
         {
             ResetShield();
@@ -119,6 +120,20 @@ namespace RobotArena
         public void AddCard(Card card)
         {
             cards.Add(card);
+        }
+
+        public bool CanRemoveCard(Card card)
+        {
+            return cards.Contains(card) && (card.Type != CardType.Attack || AttackCardCount > MinAttackCards);
+        }
+
+        public void RemoveCard(Card card)
+        {
+            if (!CanRemoveCard(card))
+            {
+                throw new InvalidOperationException("Nem lehet törolni ezt a lapot");
+            }
+            cards.Remove(card);
         }
     }
 }
