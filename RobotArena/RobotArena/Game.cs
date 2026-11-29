@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text;
 using static RobotArena.Card;
 
@@ -108,7 +109,7 @@ namespace RobotArena
             while (true)
             {
                 turn++;
-                player.StartTurn();
+                player.StartTurn(turn == 1);
 
                 bool turnOver = false;
                 while (!turnOver)
@@ -160,6 +161,17 @@ namespace RobotArena
             OfferNewCard(player, rewards);
             Service(player);
         }
+
+        private void OfferPart(Robot player, Rewards rewards)
+        {
+            Part part = rewards.RollPart();
+            if (part == null) return;
+
+            player.AddPart(part);
+            ui.WriteLine();
+            ui.WriteLine($"{Texts.PartFound} {part.Describe()}");
+        }
+
 
         private void OfferNewCard(Robot player, Rewards rewards)
         {

@@ -49,5 +49,12 @@ namespace RobotArena
         {
             Shield = 0;
         }
+
+        public void IncreaseMaxHp(int amount)
+        {
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            MaxHp += amount;
+            Hp += amount;
+        }
     }
 }

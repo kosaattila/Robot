@@ -18,6 +18,8 @@ namespace RobotArena
         private readonly List<Card> drawPile = new List<Card>();
         private readonly List<Card> hand = new List<Card>();
         private readonly List<Card> discardPile = new List<Card>();
+        public IReadOnlyList<Part> Parts => parts;
+        public int DamageBonus => parts.Sum(p => p.DamageBonus);
 
         public Robot(string playerName, int maxHp, IEnumerable<Card> deck, Random random)
             : base("RX-" + playerName, maxHp)
@@ -26,8 +28,9 @@ namespace RobotArena
             this.random = random;
         }
 
+        private readonly List<Part> parts = new List<Part>();
         public int Energy { get; private set; }
-        public int MaxEnergy => BaseEnergy;
+        public int EnergyCap { get; private set; }
         public IReadOnlyList<Card> Cards => cards;
         public IReadOnlyList<Card> Hand => hand;
         public IReadOnlyList<Card> DrawPile => drawPile;
@@ -45,10 +48,16 @@ namespace RobotArena
             Energy = 0;
         }
 
-        public void StartTurn()
+        public void StartTurn(bool firstTurnOfMatch)
         {
             ResetShield();
-            Energy = MaxEnergy;
+            EnergyCap = BaseEnergy;
+            if (firstTurnOfMatch)
+            {
+                EnergyCap += parts.Sum(p => p.FirstTurnEnergy);
+                AddShield(parts.Sum(p => p.StartShield));
+            }
+            Energy = EnergyCap;
             Draw(HandSize);
         }
 
@@ -96,8 +105,9 @@ namespace RobotArena
             switch (card.Type)
             {
                 case CardType.Attack:
-                    enemy.TakeDamage(card.Value);
-                    message = $"{Texts.AttackTexts.Pick(random)} {card.Name}: {card.Value} sebzés. {enemy.Name}: HP {enemy.Hp}/{enemy.MaxHp}";
+                    int damage = card.Value + DamageBonus;
+                    enemy.TakeDamage(damage);
+                    message = $"{Texts.AttackTexts.Pick(random)} {card.Name}: {damage} sebzés. {enemy.Name}: HP {enemy.Hp}/{enemy.MaxHp}";
                     break;
                 case CardType.Shield:
                     AddShield(card.Value);
@@ -135,5 +145,14 @@ namespace RobotArena
             }
             cards.Remove(card);
         }
+        public void AddPart(Part part)
+        {
+            parts.Add(part);
+            if (part.MaxHpBonus > 0)
+            {
+                IncreaseMaxHp(part.MaxHpBonus);
+            }
+        }
+        
     }
 }
