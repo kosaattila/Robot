@@ -8,35 +8,113 @@ namespace RobotArena.Tests
     {
         // TODO: ide kerülnek a tesztek (K3, K4, K5 és az A4).
         // Futtatás: Test menü → Run All Tests (Test Explorer).
+        private Robot robot = null!;
+        private Enemy enemy = null!;
+        [TestInitialize]
+        public void Setup()
+        {
+            robot = new Robot("Teszt", 50, CardFactory.CreateStarterDeck(), new Random(1));
+            enemy = new Enemy("Rakodó", 30, new EnemyStep[] { new AttackStep(7), new AttackStep(7), new BlockStep(5) });
+        }
+
+        
+        private static Robot CreateRobotWith(Func<Card> createCard, int count = 10)
+        {
+            List<Card> deck = Enumerable.Range(0, count).Select(_ => createCard()).ToList();
+            return new Robot("Teszt", 50, deck, new Random(1));
+        }
+
+        
         [TestMethod]
         public void Draw_FiveFromStarterDeck_HandHasFiveAndPileHasFive()
         {
-            Robot robot = new Robot("Teszt", 50, CardFactory.CreateStarterDeck(), new Random(1));
             robot.StartMatch();
-
             robot.Draw(5);
 
             Assert.AreEqual(5, robot.Hand.Count);
             Assert.AreEqual(5, robot.DrawPile.Count);
         }
+
+        
         [TestMethod]
         public void TakeDamage_NoShield_ReducesHp()
         {
-            Robot robot = new Robot("Teszt", 50, CardFactory.CreateStarterDeck(), new Random(1));
-
             robot.TakeDamage(6);
 
             Assert.AreEqual(44, robot.Hp);
         }
+
+        
         [TestMethod]
         public void Heal_BetweenMatches_DoesNotExceedMaxHp()
         {
-            Robot robot = new Robot("Teszt", 50, CardFactory.CreateStarterDeck(), new Random(1));
             robot.TakeDamage(5);
-
             robot.Heal(10);
 
             Assert.AreEqual(50, robot.Hp);
+        }
+
+        
+        [TestMethod]
+        public void TakeDamage_ShieldAbsorbsFirst_ShieldZeroAndHpDownByThree()
+        {
+            robot.AddShield(5);
+            robot.TakeDamage(8);
+
+            Assert.AreEqual(0, robot.Shield);
+            Assert.AreEqual(47, robot.Hp);
+        }
+
+        [TestMethod]
+        public void PlayCard_TwoOneEnergyCards_LeavesOneEnergy()
+        {
+            Robot lasers = CreateRobotWith(() => new Card("Lézer", CardType.Attack, 6, 1));
+            lasers.StartMatch();
+            lasers.StartTurn(true);
+
+            lasers.PlayCard(0, enemy);
+            lasers.PlayCard(0, enemy);
+
+            Assert.AreEqual(1, lasers.Energy);
+        }
+
+        [TestMethod]
+        public void Draw_EmptyPile_DiscardBecomesNewPileAndNoCardIsLost()
+        {
+            Robot lasers = CreateRobotWith(() => new Card("Lézer", CardType.Attack, 6, 1));
+            lasers.StartMatch();
+            lasers.Draw(10);   
+            lasers.EndTurn();  
+
+            lasers.Draw(5);
+
+            Assert.AreEqual(5, lasers.Hand.Count);
+            Assert.AreEqual(5, lasers.DrawPile.Count);
+            Assert.AreEqual(0, lasers.DiscardPile.Count);
+            Assert.AreEqual(10, lasers.Hand.Count + lasers.DrawPile.Count + lasers.DiscardPile.Count);
+        }
+
+        [TestMethod]
+        public void NextStep_ThreeStepEnemy_FourthStepIsTheFirstAgain()
+        {
+            EnemyStep first = enemy.NextStep();
+            enemy.NextStep();
+            enemy.NextStep();
+            EnemyStep fourth = enemy.NextStep();
+
+            Assert.AreSame(first, fourth);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void PlayCard_NotEnoughEnergy_Throws()
+        {
+            Robot overloads = CreateRobotWith(() => new Card("Túltöltés", CardType.Attack, 12, 2));
+            overloads.StartMatch();
+            overloads.StartTurn(true); 
+
+            overloads.PlayCard(0, enemy); 
+            overloads.PlayCard(0, enemy); 
         }
     }
 }
