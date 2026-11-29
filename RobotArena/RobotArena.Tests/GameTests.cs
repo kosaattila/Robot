@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using static RobotArena.Card;
+using static RobotArena.DifficultySettings;
 
 namespace RobotArena.Tests
 {
@@ -115,6 +116,18 @@ namespace RobotArena.Tests
 
             overloads.PlayCard(0, enemy); 
             overloads.PlayCard(0, enemy); 
+        }
+
+        [TestMethod]
+        public void Score_ChampionAndGameOverAndDifficulty()
+        {
+            DifficultySettings normal = new DifficultySettings(Difficulty.Normal);
+            DifficultySettings easy = new DifficultySettings(Difficulty.Easy);
+
+            Assert.AreEqual(170, ScoreCalculator.Calculate(true, 5, 35, 50, normal));
+            Assert.AreEqual(132, ScoreCalculator.Calculate(true, 5, 13, 40, normal));
+            Assert.AreEqual(30, ScoreCalculator.Calculate(false, 3, 0, 50, normal));
+            Assert.AreEqual(85, ScoreCalculator.Calculate(true, 5, 35, 50, easy));
         }
     }
 }

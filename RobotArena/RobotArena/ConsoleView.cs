@@ -98,5 +98,18 @@ namespace RobotArena
             int choice = Choose(levels.Select(l => l.ToString()).ToList());
             return levels[choice - 1];
         }
+        public void ShowLeaderboard(IReadOnlyList<LeaderboardEntry> entries)
+        {
+            Console.WriteLine();
+            Console.WriteLine("Top 10:");
+            if (entries.Count == 0)
+            {
+                Console.WriteLine("(még nincs eredmény)");
+            }
+            for (int i = 0; i < entries.Count; i++)
+            {
+                Console.WriteLine($"{i + 1,2}. {entries[i].Name,-20} {entries[i].Score,5}  ({entries[i].Difficulty})");
+            }
+        }
     }
 }

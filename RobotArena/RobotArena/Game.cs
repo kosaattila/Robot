@@ -1,13 +1,15 @@
 using System.Numerics;
 using System.Text;
 using static RobotArena.Card;
+using static RobotArena.DifficultySettings;
 
 namespace RobotArena
 {
     internal class Game
     {
         private const string RobotsFile = "robots.txt";
- 
+        private const string LeaderboardFile = "leaderboard.txt";
+
         private const int ServiceHeal = 15;
 
         private enum MatchResult { Won, Lost, Quit }
@@ -46,6 +48,12 @@ namespace RobotArena
                 return;
             }
 
+            Leaderboard leaderboard = new Leaderboard(LeaderboardFile);
+            if (!leaderboard.Load())
+            {
+                ui.WriteLine("A ranglista nem olvasható, üres ranglistával indulunk.");
+            }
+
             string playerName = ui.ReadName();
             DifficultySettings settings = new DifficultySettings(ui.ChooseDifficulty());
 
@@ -77,11 +85,11 @@ namespace RobotArena
                 }
             }
 
-            ShowEnd(outcome, defeated, templates.Count, player);
+            ShowEnd(outcome, defeated, templates.Count, player, settings, leaderboard, playerName);
         }
 
 
-        private void ShowEnd(Outcome outcome, int defeated, int total, Robot player)
+        private void ShowEnd(Outcome outcome, int defeated, int total, Robot player,DifficultySettings settings, Leaderboard leaderboard, string playerName)
         {
             ui.WriteLine();
             if (outcome == Outcome.Champion)
@@ -99,6 +107,20 @@ namespace RobotArena
 
             ui.WriteLine($"Legyőzött robotok: {defeated}/{total}");
             ui.WriteLine($"Megmaradt HP: {player.Hp}/{player.MaxHp}");
+
+            int score = ScoreCalculator.Calculate(outcome == Outcome.Champion, defeated, player.Hp, player.MaxHp, settings);
+            ui.WriteLine($"Pontszám: {score}");
+
+            if (outcome == Outcome.Quit)
+            {
+                ui.WriteLine("Kilépéskor a pontszám nem kerül a ranglistára.");
+            }
+            else if (!leaderboard.Submit(playerName, score, settings.Level))
+            {
+                ui.WriteLine("A ranglistát nem sikerült elmenteni.");
+            }
+
+            ui.ShowLeaderboard(leaderboard.Entries);
         }
 
         private MatchResult PlayMatch(Robot player, Enemy enemy, int matchNumber)
